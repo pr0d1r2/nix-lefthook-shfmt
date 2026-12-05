@@ -13,11 +13,11 @@ setup() {
     assert_output "1"
 }
 
-@test "every uses reference in ci.yml is a full 40-character commit SHA" {
-    run awk '
-        /^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*/ {
+uses_refs_are_shas() {
+    awk '
+        /^[[:space:]]*(-[[:space:]]*)?["\047]?uses["\047]?:[[:space:]]*/ {
             value = $0
-            sub(/^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*/, "", value)
+            sub(/^[[:space:]]*(-[[:space:]]*)?["\047]?uses["\047]?:[[:space:]]*/, "", value)
             sub(/[[:space:]]+#.*$/, "", value)
             sub(/^"/, "", value)
             sub(/"$/, "", value)
@@ -32,7 +32,24 @@ setup() {
             }
         }
         END { if (found) exit 1 }
-    ' "$CI_WORKFLOW"
+    ' "$1"
+}
+
+@test "every uses reference in ci.yml is a full 40-character commit SHA" {
+    run uses_refs_are_shas "$CI_WORKFLOW"
+    assert_success
+    assert_output ""
+}
+
+@test "quoted uses keys with mutable references are flagged" {
+    mutable="$BATS_TEST_TMPDIR/mutable.yml"
+    pinned="$BATS_TEST_TMPDIR/pinned.yml"
+    printf '  - "uses": actions/checkout@v4\n' >"$mutable"
+    printf "  - 'uses': actions/checkout@f0a9b43feb4700f2dd91419d87aa26625aafe4a3\n" >"$pinned"
+    run uses_refs_are_shas "$mutable"
+    assert_failure
+    assert_output --partial "actions/checkout@v4"
+    run uses_refs_are_shas "$pinned"
     assert_success
     assert_output ""
 }

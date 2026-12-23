@@ -14,8 +14,21 @@ setup() {
 }
 
 @test "ci.yml does not use the mutable standard-current guardrails ref" {
-    run grep -cE 'set-and-setting/\.github/workflows/guardrails\.yml@standard-current([[:space:]]|$)' "$CI_WORKFLOW"
-    assert_failure
+    run awk '
+        {
+            line = $0
+            sub(/[[:space:]]+#.*$/, "", line)
+            while (match(line, /(^|[{,])[[:space:]]*["\047]?uses["\047]?[[:space:]]*:[[:space:]]*["\047]?[^,}[:space:]]+["\047]?/)) {
+                value = substr(line, RSTART, RLENGTH)
+                sub(/^.*:[[:space:]]*/, "", value)
+                gsub(/["\047]/, "", value)
+                if (value == "pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@standard-current") found++
+                line = substr(line, RSTART + RLENGTH)
+            }
+        }
+        END { print found + 0 }
+    ' "$CI_WORKFLOW"
+    assert_success
     assert_output "0"
 }
 

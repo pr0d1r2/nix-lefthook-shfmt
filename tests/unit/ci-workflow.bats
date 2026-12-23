@@ -13,6 +13,12 @@ setup() {
     assert_output "1"
 }
 
+@test "ci.yml does not use the mutable standard-current guardrails ref" {
+    run grep -cE 'set-and-setting/\.github/workflows/guardrails\.yml@standard-current([[:space:]]|$)' "$CI_WORKFLOW"
+    assert_failure
+    assert_output "0"
+}
+
 uses_refs_are_shas() {
     awk '
         /^[[:space:]]*(-[[:space:]]*)?["\047]?uses["\047]?:[[:space:]]*/ {

@@ -5,6 +5,7 @@ setup() {
     load "${BATS_LIB_PATH}/bats-assert/load.bash"
 
     CI_WORKFLOW="$BATS_TEST_DIRNAME/../../.github/workflows/ci.yml"
+    FLAKE_LOCK="$BATS_TEST_DIRNAME/../../flake.lock"
 }
 
 @test "ci.yml pins the guardrails reusable workflow to a full commit SHA" {
@@ -14,9 +15,19 @@ setup() {
 }
 
 @test "ci.yml pins guardrails to the current standard commit" {
-    run grep -F '    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@fc68b2d088b4d43a18ed1afd77a12109dbd6d48b' "$CI_WORKFLOW"
+    standard_commit=$(awk '
+        /"repo": "set-and-setting"/ { in_node = 1 }
+        in_node && /"rev":/ {
+            value = $0
+            sub(/^.*"rev": "*/, "", value)
+            sub(/".*$/, "", value)
+            print value
+            exit
+        }
+    ' "$FLAKE_LOCK")
+    run grep -F "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$standard_commit" "$CI_WORKFLOW"
     assert_success
-    assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@fc68b2d088b4d43a18ed1afd77a12109dbd6d48b"
+    assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$standard_commit"
 }
 
 @test "ci.yml does not use the mutable standard-current guardrails ref" {

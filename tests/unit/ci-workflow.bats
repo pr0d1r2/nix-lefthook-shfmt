@@ -13,6 +13,12 @@ setup() {
     assert_output "1"
 }
 
+@test "ci.yml pins guardrails to the current standard commit" {
+    run grep -F '    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@6c578bda5a57cb75c2dfd556fd84457804edbafe' "$CI_WORKFLOW"
+    assert_success
+    assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@6c578bda5a57cb75c2dfd556fd84457804edbafe"
+}
+
 @test "ci.yml does not use the mutable standard-current guardrails ref" {
     run awk '
         {

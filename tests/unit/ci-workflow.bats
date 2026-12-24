@@ -14,9 +14,9 @@ setup() {
 }
 
 @test "ci.yml pins guardrails to the current standard commit" {
-    run grep -F '    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@6c578bda5a57cb75c2dfd556fd84457804edbafe' "$CI_WORKFLOW"
+    run grep -F '    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@fc68b2d088b4d43a18ed1afd77a12109dbd6d48b' "$CI_WORKFLOW"
     assert_success
-    assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@6c578bda5a57cb75c2dfd556fd84457804edbafe"
+    assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@fc68b2d088b4d43a18ed1afd77a12109dbd6d48b"
 }
 
 @test "ci.yml does not use the mutable standard-current guardrails ref" {

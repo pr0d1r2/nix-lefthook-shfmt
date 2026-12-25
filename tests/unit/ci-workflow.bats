@@ -9,7 +9,7 @@ setup() {
 }
 
 @test "ci.yml pins the guardrails reusable workflow to a full commit SHA" {
-    run grep -cE '^    uses: "pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@[0-9a-f]{40}"$' "$CI_WORKFLOW"
+    run grep -cE '^    uses: pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@[0-9a-f]{40}$' "$CI_WORKFLOW"
     assert_success
     assert_output "1"
 }
@@ -25,9 +25,9 @@ setup() {
             exit
         }
     ' "$FLAKE_LOCK")
-    run grep -F "    uses: \"pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$standard_commit\"" "$CI_WORKFLOW"
+    run grep -F "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$standard_commit" "$CI_WORKFLOW"
     assert_success
-    assert_output "    uses: \"pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$standard_commit\""
+    assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$standard_commit"
 }
 
 @test "ci.yml does not use the mutable standard-current guardrails ref" {

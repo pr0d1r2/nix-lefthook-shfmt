@@ -62,7 +62,9 @@ uses_refs_are_shas() {
             if (value ~ /^\.\//) next
             reference = value
             sub(/^.*@/, "", reference)
-            if (reference !~ /^[[:xdigit:]]{40}$/) {
+            # POSIX awk implementations may not enable interval expressions
+            # by default, so check the character class and length separately.
+            if (reference !~ /^[[:xdigit:]]+$/ || length(reference) != 40) {
                 print FILENAME ":" FNR ": " value
                 found = 1
             }

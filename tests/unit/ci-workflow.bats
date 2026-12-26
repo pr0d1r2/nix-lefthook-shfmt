@@ -14,7 +14,12 @@ setup() {
 }
 
 @test "ci.yml pins guardrails to the default branch commit" {
+    if [[ ${CI_WORKFLOW_FRESHNESS_CHECK:-} != 1 ]]; then
+        skip "set CI_WORKFLOW_FRESHNESS_CHECK=1 to check upstream freshness"
+    fi
+
     expected="$(git ls-remote https://github.com/pr0d1r2/set-and-setting.git refs/heads/main | awk '{print $1}')"
+    [[ $expected =~ ^[0-9a-f]{40}$ ]] || fail "could not resolve upstream main commit"
     run grep -F "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$expected" "$CI_WORKFLOW"
     assert_success
     assert_output "    uses: pr0d1r2/set-and-setting/.github/workflows/guardrails.yml@$expected"

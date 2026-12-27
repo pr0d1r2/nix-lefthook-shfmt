@@ -13,6 +13,12 @@ setup() {
     assert_output "1"
 }
 
+@test "ci.yml has exactly one guardrails workflow reference" {
+    run grep -cE '^    uses: pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$CI_WORKFLOW"
+    assert_success
+    assert_output "1"
+}
+
 @test "ci.yml pins guardrails to the default branch commit" {
     if [[ ${CI_WORKFLOW_FRESHNESS_CHECK:-} != 1 ]]; then
         skip "set CI_WORKFLOW_FRESHNESS_CHECK=1 to check upstream freshness"

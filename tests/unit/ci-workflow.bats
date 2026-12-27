@@ -14,7 +14,7 @@ setup() {
 }
 
 @test "ci.yml has exactly one guardrails workflow reference" {
-    run grep -cE '^    uses: pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$CI_WORKFLOW"
+    run grep -cE '^[[:space:]]+uses:[[:space:]]*pr0d1r2/set-and-setting/\.github/workflows/guardrails\.yml@' "$CI_WORKFLOW"
     assert_success
     assert_output "1"
 }
